@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OMNIXA-X | Cloud Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#080e1c;color:white}
+header{min-height:70px;background:#101a2c;border-bottom:1px solid #263750;display:flex;align-items:center;justify-content:space-between;padding:12px 5%;gap:15px;flex-wrap:wrap}
+.logo{font-size:25px;font-weight:800;letter-spacing:3px;color:#64baff}
+.account{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.user{font-size:12px;color:#9aabc1;overflow-wrap:anywhere}
+.logout{padding:9px 15px;background:#20344e;color:white;border:1px solid #36506e;border-radius:6px;cursor:pointer}
+.status{font-size:12px;color:#57dca0}
+main{padding:35px 5%;min-height:80vh}
+.welcome{margin-bottom:30px}
+.welcome h1{font-size:30px;margin-bottom:10px}
+.welcome p{color:#9aabc1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:17px;margin-bottom:30px}
+.stat,.service{background:#111e32;border:1px solid #263b58;border-radius:12px;padding:22px}
+.stat p{color:#a5b5ca;font-size:13px}
+.stat h2{margin-top:13px;color:#68bdff;font-size:25px}
+.heading{margin:35px 0 18px;font-size:21px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:17px}
+.service .icon{font-size:28px}
+.service h3{margin:16px 0 9px}
+.service p{font-size:13px;color:#9aabc1;line-height:1.6}
+.service button{margin-top:18px;padding:10px 16px;background:#147ed6;color:white;border:0;border-radius:6px;cursor:pointer}
+.notice{background:#14243b;border:1px solid #2a4566;color:#b7cce6;padding:14px;border-radius:8px;margin-bottom:22px;font-size:13px;line-height:1.6}
+footer{text-align:center;padding:25px;color:#8495ac;font-size:12px}
+#loading{text-align:center;padding:100px 20px;color:#9aabc1}
+@media(max-width:550px){
+ header{padding:15px 5%}
+ .welcome h1{font-size:25px}
+ main{padding:25px 5%}
+ .account{width:100%;justify-content:space-between}
+}
+</style>
+</head>
+<body>
+
+<div id="loading">Checking your OMNIXA-X account...</div>
+
+<div id="dashboard" hidden>
+<header>
+ <div class="logo">OMNIXA-X</div>
+ <div class="status">● Platform Prototype</div>
+ <div class="account">
+  <span class="user" id="userEmail">Loading account...</span>
+  <button class="logout" id="logoutBtn">Logout</button>
+ </div>
+</header>
+
+<main>
+<div class="welcome">
+<h1>Cloud Control Center</h1>
+<p>Manage and explore your OMNIXA-X technology platform.</p>
+</div>
+
+<div class="notice">
+Welcome to OMNIXA-X. This is the first platform prototype. Service cards show planned capabilities; they are not yet active cloud infrastructure.
+</div>
+
+<div class="stats">
+<div class="stat"><p>Cloud Storage</p><h2>Planned</h2></div>
+<div class="stat"><p>AI Services</p><h2>Planned</h2></div>
+<div class="stat"><p>App Hosting</p><h2>Planned</h2></div>
+<div class="stat"><p>Computing</p><h2>Planned</h2></div>
+</div>
+
+<h2 class="heading">Platform Services</h2>
+<div class="grid">
+
+<div class="service">
+<div class="icon">☁️</div>
+<h3>Cloud Storage</h3>
+<p>Explore file storage and cloud data management.</p>
+<button onclick="showInfo('Cloud Storage')">Explore</button>
+</div>
+
+<div class="service">
+<div class="icon">🧠</div>
+<h3>AI Services</h3>
+<p>Discover AI infrastructure and intelligent services.</p>
+<button onclick="showInfo('AI Services')">Explore</button>
+</div>
+
+<div class="service">
+<div class="icon">🌐</div>
+<h3>App Hosting</h3>
+<p>Explore website and application hosting solutions.</p>
+<button onclick="showInfo('App Hosting')">Explore</button>
+</div>
+
+<div class="service">
+<div class="icon">⚡</div>
+<h3>Computing</h3>
+<p>Discover computing resources and infrastructure.</p>
+<button onclick="showInfo('Computing')">Explore</button>
+</div>
+
+<div class="service">
+<div class="icon">💻</div>
+<h3>Developer Tools</h3>
+<p>Tools and resources for application development.</p>
+<button onclick="showInfo('Developer Tools')">Explore</button>
+</div>
+
+<div class="service">
+<div class="icon">📊</div>
+<h3>Analytics</h3>
+<p>Explore data monitoring and analytics capabilities.</p>
+<button onclick="showInfo('Analytics')">Explore</button>
+</div>
+
+</div>
+</main>
+
+<footer>OMNIXA-X | Cloud Computing & AI Infrastructure</footer>
+</div>
+
+<script>
+const SUPABASE_URL = "https://jfzncidfatliflsehdfa.supabase.co";
+const SUPABASE_KEY = "PASTE_YOUR_EXISTING_SB_PUBLISHABLE_KEY_HERE";
+
+const supabaseClient = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+const loading = document.getElementById("loading");
+const dashboard = document.getElementById("dashboard");
+
+function showInfo(service) {
+ alert(service + " is part of the OMNIXA-X development roadmap. This feature is not active yet.");
+}
+
+async function startDashboard() {
+ try {
+  const {data, error} = await supabaseClient.auth.getSession();
+
+  if (error) throw error;
+
+  if (!data.session) {
+   window.location.replace("index.html#account");
+   return;
+  }
+
+  document.getElementById("userEmail").textContent =
+   data.session.user.email || "Signed in";
+
+  loading.hidden = true;
+  dashboard.hidden = false;
+
+ } catch(error) {
+  loading.textContent = "Unable to verify your account: " + error.message;
+ }
+}
+
+document.getElementById("logoutBtn").addEventListener("click", async function() {
+ this.disabled = true;
+ this.textContent = "Logging out...";
+
+ const {error} = await supabaseClient.auth.signOut();
+
+ if (error) {
+  alert(error.message);
+  this.disabled = false;
+  this.textContent = "Logout";
+  return;
+ }
+
+ window.location.replace("index.html");
+});
+
+// Redirect only when the user actually signs out.
+// Do not redirect on initial session-loading events.
+supabaseClient.auth.onAuthStateChange((event) => {
+ if (event === "SIGNED_OUT") {
+  window.location.replace("index.html#account");
+ }
+});
+
+startDashboard();
+</script>
+</body>
+</html>
